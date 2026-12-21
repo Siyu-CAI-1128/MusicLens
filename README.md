@@ -1,10 +1,22 @@
 # MusicLens
 
-**What does your listening style sound like to a friend?** Take a 12-question quiz, meet your music animal and compare four listening preferences with someone else. No music account or history upload is required for the quiz.
+**Would you split up at a festival to catch different sets?** Answer 12 questions, meet your music animal and compare four listening preferences with a friend. No Spotify account or file upload required.
 
 [Try the live quiz](https://musiclens-animal-quiz.saltydrape64.chatgpt.site/) · [中文版](README.zh-CN.md) · [Scoring code](src/lib/quiz.ts)
 
-<img src="src/animals.png" width="420" alt="The sixteen illustrated MusicLens animals, from the Nostalgic Cat to the Curious Red Panda">
+<img src="src/animals.png" width="340" alt="The sixteen illustrated MusicLens animals, from the Nostalgic Cat to the Curious Red Panda">
+
+## Product decisions
+
+I extended [My Spotify Data](https://github.com/wekxx/my-spotify-data) with two ways to explore listening habits. I used React and TypeScript for the bilingual web experience and reused the scoring logic in a WeChat prototype.
+
+| User question | What I built | How I checked it |
+| --- | --- | --- |
+| Can I try it without exporting my history? | A [scenario quiz](src/lib/quiz.ts) with 16 illustrated results. | [Automated checks](check-wechat.cjs) cover all 4,096 possible answer sequences. Each animal appears 256 times. |
+| What does a 75% match mean? | A [comparison card](src/components/Duet.tsx) that explains which three of four preferences align. Invitations carry only an animal ID. | [Matching tests](src/components/Duet.test.tsx) exercise the comparison flow. |
+| Am I discovering new artists? | A [yearly dashboard](src/lib/insights.ts) with monthly listening time and artist rankings. | In the [synthetic dataset](src/lib/insights.test.ts), 3 of 8 artists in 2025 were new. With no prior year, discovery is unavailable. |
+
+**Next usability test** · Ask pairs of listeners to explain their match before sharing it. Check whether they can distinguish shared preferences from identical answers.
 
 ## What you can try
 
