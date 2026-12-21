@@ -2,7 +2,7 @@
   <view class="art"><image src="/animals.jpg" style="left:{{pet.x}}%;top:{{pet.y}}%"/></view>
 </template>
 <view class="wrap">
-  <view class="top"><text>✦  MUSICLENS</text><text>16 ANIMALS</text></view>
+  <view class="top"><text>✦  MUSICLENS</text><text>{{poster ? 'POSTER' : '16 ANIMALS'}}</text></view>
   <block wx:if="{{step==='home'}}">
     <view class="title">戴上耳机，<view>你是哪只<text class="mint">音乐动物</text>？</view></view>
     <template is="portrait" data="{{pet:hero}}"/>
@@ -18,15 +18,38 @@
     <button class="choice" wx:for="{{choices}}" wx:for-index="answer" wx:key="*this" data-answer="{{answer}}" data-index="{{index}}" bindtap="choose"><text class="mint">{{answer===0?'A':'B'}}　</text>{{item}}</button>
     <button class="plain" bindtap="back">← {{index?'上一题':'回首页'}}</button>
   </block>
+  <block wx:elif="{{poster}}">
+    <view class="highlight">{{duo?'双人默契卡':'我的音乐动物卡'}}</view>
+    <image class="poster" src="{{poster}}" mode="aspectFit" bindtap="zoomPoster" aria-label="放大预览海报"/>
+    <view class="hint">{{saveHint || '点图片可放大，保存后可在相册查看。'}}</view>
+    <button class="cta" bindtap="savePoster" disabled="{{saving}}" loading="{{saving}}">{{saving?'正在保存':'保存到相册'}}</button>
+    <button class="plain" disabled="{{saving}}" bindtap="closePoster">← 返回测试结果</button>
+  </block>
   <block wx:else>
-    <template is="portrait" data="{{pet:me}}"/>
-    <view class="title">{{me.name}}</view>
-    <view class="note">{{genre}}</view>
-    <view wx:if="{{friend!==null}}" class="panel">和{{hero.name}}的音乐偏好相同率 <text class="mint">{{match}}%</text></view>
-    <button class="cta" open-type="share">邀请朋友测默契</button>
+    <view wx:if="{{friend!==null}}" class="match">
+      <view><template is="portrait" data="{{pet:me}}"/>{{me.name}}</view>
+      <text>×</text>
+      <view><template is="portrait" data="{{pet:hero}}"/>{{hero.name}}</view>
+    </view>
+    <block wx:else>
+      <template is="portrait" data="{{pet:me}}"/>
+      <view class="title">{{me.name}}</view>
+    </block>
+    <view wx:if="{{friend!==null}}" class="match-score">
+      <view class="mint">{{match}}%</view>听歌偏好相同率 · 仅比较四项偏好
+    </view>
+    <view wx:else class="note">{{genre}}</view>
+    <view class="tags"><text wx:for="{{rows}}" wx:key="label">{{item.label}}</text></view>
+    <button class="cta" open-type="share" disabled="{{drawing}}">邀请朋友测默契</button>
+    <view class="actions">
+      <button class="outline" data-kind="solo" bindtap="makePoster" disabled="{{drawing}}" loading="{{duo ? false : drawing}}">生成我的海报</button>
+      <button wx:if="{{friend!==null}}" class="outline" data-kind="duo" bindtap="makePoster" disabled="{{drawing}}" loading="{{duo ? drawing : false}}">生成双人海报</button>
+    </view>
+    <view wx:if="{{saveHint}}" class="hint">{{saveHint}}</view>
     <view class="panel"><text>隐藏性格</text>{{secret}}<text>恋爱中的样子</text>{{love}}<text>心动瞬间</text>{{spark}}</view>
     <view class="panel" wx:for="{{rows}}" wx:key="label"><text>{{item.label}} {{item.other?(item.equal?'＝ ':'↔ ')+item.other:''}}</text>{{item.note}}</view>
-    <button class="plain" bindtap="start">再测一次</button>
-    <button class="plain" bindtap="home">回首页</button>
+    <button class="plain" bindtap="start" disabled="{{drawing}}">再测一次</button>
+    <button class="plain" bindtap="home" disabled="{{drawing}}">回首页</button>
   </block>
 </view>
+<canvas id="posterCanvas" type="2d" class="canvas" aria-hidden="true"/>
