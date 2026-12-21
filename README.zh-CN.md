@@ -4,7 +4,19 @@
 
 [在线体验](https://musiclens-animal-quiz.saltydrape64.chatgpt.site/) · [English](README.md) · [查看评分逻辑](src/lib/quiz.ts)
 
-<img src="src/animals.png" width="420" alt="16 种音乐动物插画">
+<img src="src/animals.png" width="340" alt="16 种音乐动物插画">
+
+## 我做了哪些设计
+
+我在开源项目 [My Spotify Data](https://github.com/wekxx/my-spotify-data) 的基础上，用 React 和 TypeScript 开发双语网页，并在微信小程序原型中复用评分逻辑。
+
+| 用户的问题 | 我的设计 | 验证方式 |
+| --- | --- | --- |
+| 没有 Spotify 记录也能玩吗？ | 从音乐节选舞台、通勤点歌等[生活场景](src/lib/quiz.ts)出发，设计 12 道题和 16 种动物画像。 | [自动化检查](check-wechat.cjs)遍历 4096 种答题组合，每种动物各出现 256 次。 |
+| 75% 的默契是什么意思？ | [好友对比卡](src/components/Duet.tsx)逐项展示四个偏好中相同的三项。邀请链接只携带动物编号。 | 用[双人测试](src/components/Duet.test.tsx)验证比较流程。 |
+| 今年听了多少新歌手？ | [年度看板](src/lib/insights.ts)展示月度听歌时长、歌手排名和新歌手占比。 | [模拟数据](src/lib/insights.test.ts)中，2025 年 8 位歌手有 3 位首次出现。缺少往年记录时不计算比例。 |
+
+**下一轮可用性测试** · 请两位朋友在分享前解释匹配结果，观察他们能否区分“四项偏好相同率”和“十二道题同选率”。
 
 ## 产品设计
 
