@@ -1,0 +1,15 @@
+page{background:#100e20;color:#fff5e7}
+.wrap{padding:36rpx 44rpx 100rpx;text-align:center}
+.top{display:flex;justify-content:space-between;color:#c4adff;letter-spacing:4rpx;font-weight:700;font-size:22rpx;margin-bottom:50rpx}
+.title,.question{font-weight:800;font-size:56rpx;line-height:1.4}
+.question{font-size:46rpx;margin:66rpx 0;text-align:left}
+.art{width:426rpx;height:426rpx;overflow:hidden;position:relative;border-radius:50%;margin:30rpx auto}
+.art image{width:400%;height:400%;position:absolute}
+.highlight,.mint{color:#82e5cb;font-weight:700}
+.note{color:#c7bfdc;margin:28rpx auto;font-size:29rpx;line-height:1.7}
+button{font-size:32rpx}
+button::after{border:none}
+.cta{background:#ffc394;border-radius:70rpx;color:#28182a;font-weight:700;padding:8rpx}
+.choice,.panel{margin:24rpx 0;padding:32rpx;background:#231e38;border:2rpx solid #403754;border-radius:30rpx;color:#fff5e7;text-align:left;line-height:1.7}
+.panel text{display:block;color:#c4adff;font-weight:bold;margin:14rpx 0}
+.plain{background:transparent;color:#cabafa}
