@@ -2,7 +2,7 @@ import { QuizHome } from './QuizHome'
 import { Duet } from './Duet'
 import { AnimalProfile } from './AnimalProfile'
 import { after, sleeve, stories } from '../lib/sleeve'
-import animals from '../animals.png'
+import animals from '../../wechat/animals.jpg'
 import { useState } from 'react'
 import { questions, names, scoreQuiz, traits } from '../lib/quiz'
 

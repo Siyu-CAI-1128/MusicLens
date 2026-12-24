@@ -1,6 +1,6 @@
 import {cardFooter} from '../lib/cardFooter'
 import {useState} from 'react'
-import animals from '../animals.png'
+import animals from '../../wechat/animals.jpg'
 import {names, questions, scoreQuiz, traits} from '../lib/quiz'
 import {duets} from '../lib/animalStories'
 

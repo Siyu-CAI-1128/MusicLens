@@ -1,6 +1,6 @@
 import {duets, portraits} from '../lib/animalStories'
 import {names} from '../lib/quiz'
-import animals from '../animals.png'
+import animals from '../../wechat/animals.jpg'
 
 export function AnimalProfile({id,l}:{id:number;l:0|1}){
   const profile=portraits[id]

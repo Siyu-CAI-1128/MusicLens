@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import animals from '../animals.png'
+import animals from '../../wechat/animals.jpg'
 import { names } from '../lib/quiz'
 import {stories} from '../lib/sleeve'
 
