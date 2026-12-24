@@ -8,7 +8,11 @@
     <template is="portrait" data="{{pet:hero}}"/>
     <view class="highlight">{{friend===null?hero.name:hero.name+' 邀你一起测默契'}}</view>
     <view class="note">{{friend===null?'听到喜欢的歌，你会发给某个人，还是绕远路多听一遍？':'答完 12 题，看看你们有几项听歌偏好相同。'}}</view>
-    <button class="cta" bindtap="start">揭晓我的音乐动物 →</button>
+    <block wx:if="{{resumeAt}}">
+      <button class="cta" bindtap="resume">继续第 {{resumeAt+1}} 题 →</button>
+      <button class="plain" bindtap="start">清除进度并重新开始</button>
+    </block>
+    <button wx:else class="cta" bindtap="start">揭晓我的音乐动物 →</button>
     <view class="note">12 道题 · 仅供娱乐 · 无需登录</view>
   </block>
   <block wx:elif="{{step==='quiz'}}">
@@ -17,6 +21,7 @@
     <view class="question">{{question}}</view>
     <button class="choice" wx:for="{{choices}}" wx:for-index="answer" wx:key="*this" data-answer="{{answer}}" data-index="{{index}}" bindtap="choose"><text class="mint">{{answer===0?'A':'B'}}　</text>{{item}}</button>
     <button class="plain" bindtap="back">← {{index?'上一题':'回首页'}}</button>
+    <button wx:if="{{resumeAt}}" class="plain pause" bindtap="pause">稍后继续 · 进度已保存在本机</button>
   </block>
   <block wx:elif="{{poster}}">
     <view class="highlight">{{duo?'双人默契卡':'我的音乐动物卡'}}</view>
@@ -36,10 +41,11 @@
       <view class="title">{{me.name}}</view>
     </block>
     <view wx:if="{{friend!==null}}" class="match-score">
-      <view class="mint">{{match}}%</view>听歌偏好相同率 · 仅比较四项偏好
+      <view class="mint">{{match}}%</view>4 项听歌偏好中有 {{same}} 项相同
     </view>
     <view wx:else class="note">{{genre}}</view>
     <view class="tags"><text wx:for="{{rows}}" wx:key="label">{{item.label}}</text></view>
+    <view wx:if="{{friend!==null}}" class="panel challenge"><text>两个人的听歌挑战</text>{{challenge}}</view>
     <button class="cta" open-type="share" disabled="{{drawing}}">邀请朋友测默契</button>
     <view class="actions">
       <button class="outline" data-kind="solo" bindtap="makePoster" disabled="{{drawing}}" loading="{{duo ? false : drawing}}">生成我的海报</button>
@@ -47,7 +53,13 @@
     </view>
     <view wx:if="{{saveHint}}" class="hint">{{saveHint}}</view>
     <view class="panel"><text>隐藏性格</text>{{secret}}<text>恋爱中的样子</text>{{love}}<text>心动瞬间</text>{{spark}}</view>
-    <view class="panel" wx:for="{{rows}}" wx:key="label"><text>{{item.label}} {{item.other?(item.equal?'＝ ':'↔ ')+item.other:''}}</text>{{item.note}}</view>
+    <view class="explain">我的听歌偏好</view>
+    <view class="caption">每项由 3 道题决定，选得更多的一侧成为你的标签。</view>
+    <view class="panel" wx:for="{{rows}}" wx:key="label">
+      <view class="score"><text>{{item.label}} · {{item.votes}}/3</text><view wx:if="{{item.other}}">对方 · {{item.other}}</view></view>
+      <view class="meter"><view></view><view></view><view class="level-{{item.votes}}"></view></view>
+      {{item.note}}
+    </view>
     <button class="plain" bindtap="start" disabled="{{drawing}}">再测一次</button>
     <button class="plain" bindtap="home" disabled="{{drawing}}">回首页</button>
   </block>

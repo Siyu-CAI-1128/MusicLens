@@ -29,3 +29,14 @@ button::after{border:none}
 .outline+.outline{margin-left:16rpx}
 .poster{display:block;width:580rpx;height:725rpx;margin:26rpx auto;border-radius:24rpx;border:2rpx solid #52466d}
 .hint{font-size:27rpx;line-height:1.6;color:#d6c6ff;margin:26rpx 0}
+
+.pause,.caption,.score view{font-size:26rpx;color:#c7bfdc}
+.challenge{border-color:#39766b;margin-bottom:32rpx}
+.challenge text{color:#82e5cb;margin-top:0}
+.explain,.caption{text-align:left;line-height:1.65}
+.explain{font-size:38rpx;font-weight:700;margin:48rpx 0 8rpx}
+.score,.meter{display:flex;align-items:center;justify-content:space-between}
+.score text{margin-top:0}
+.meter{margin:4rpx 0 22rpx}
+.meter view{width:32%;height:8rpx;border-radius:8rpx;background:#82e5cb}
+.meter .level-2{background:#504666}

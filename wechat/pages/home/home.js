@@ -4,36 +4,72 @@ const {portraits}=require('../../animalStories')
 function animal(id){
  return {name:names[id][0],x:-100*(id%4),y:-100*Math.floor(id/4)}
 }
+const invitations=[
+ '一个人选一首循环过很多次的老歌，另一个人找一首同风格的新歌。交换着听，哪首会留下来？',
+ '一起听一遍同一首歌。一个人挑一句歌词，另一个人找一个乐器声，互相标出它们出现的那一秒。',
+ '各自戴耳机听完一首歌，再把最想重播的十秒发给对方。',
+ '一个人选出门路上的歌，另一个人选回家路上的歌，拼成一张两首歌的歌单。'
+]
 const emptyPoster={poster:'',drawing:false,saving:false,saveHint:'',duo:false}
 Page({
- data:{...emptyPoster,step:'home',friend:null,hero:animal(5),index:0},
+ data:Object.assign({},emptyPoster,{step:'home',friend:null,hero:animal(5),index:0,resumeAt:0}),
  onLoad(opts){
   const friend=/^(?:[1-9]|1[0-6])$/.test(opts.friend)?Number(opts.friend)-1:null
-  this.setData({friend,hero:animal(friend===null?5:friend)})
+  this.draftKey='musiclens.quiz.v1.'+(friend===null?'solo':friend)
+  this.answers=[]
+  try {
+   const saved=wx.getStorageSync(this.draftKey)
+   if(typeof saved==='string' && /^[01]{1,11}$/.test(saved))this.answers=saved.split('').map(Number)
+  } catch { /* Storage is optional. */ }
+  this.setData({friend,hero:animal(friend===null?5:friend),resumeAt:this.answers.length})
+ },
+ checkpoint(){
+  const n=this.answers.length
+  let resumeAt=0
+  try {
+   if(n>0 && n<questions.length){
+    wx.setStorageSync(this.draftKey,this.answers.join(''))
+    resumeAt=n
+   } else wx.removeStorageSync(this.draftKey)
+  } catch { /* The quiz can still finish in memory. */ }
+  this.setData({resumeAt})
+ },
+ resume(){
+  if(this.data.step==='home' && this.answers.length)this.ask()
+ },
+ pause(){
+  if(this.data.step!=='quiz')return
+  this.setData({step:'home',index:0})
+  wx.pageScrollTo({scrollTop:0,duration:0})
  },
  onUnload(){this.renderId=null},
- start(){this.closePoster();this.answers=[];this.ask();wx.pageScrollTo({scrollTop:0,duration:0})},
+ start(){this.closePoster();this.answers=[];this.checkpoint();this.ask();wx.pageScrollTo({scrollTop:0,duration:0})},
  ask(){
   const i=this.answers.length,q=questions[i]
   this.setData({step:'quiz',index:i,percent:Math.round((i+1)*100/12),question:q[0],choices:[q[2],q[4]]})
  },
  back(){
-  if(this.answers.length){this.answers.pop();this.ask()}
+  if(this.answers.length){this.answers.pop();this.checkpoint();this.ask()}
   else this.home()
  },
  home(){this.closePoster();this.answers=[];this.setData({step:'home',index:0})},
  choose(e){
   if(this.data.step!=='quiz'||Number(e.currentTarget.dataset.index)!==this.answers.length)return
-  this.answers.push(Number(e.currentTarget.dataset.answer))
+  const answer=Number(e.currentTarget.dataset.answer)
+  if(answer!==0 && answer!==1)return
+  this.answers.push(answer)
+  this.checkpoint()
   if(this.answers.length<12)return this.ask()
-  const {id}=scoreQuiz(this.answers),p=portraits[id],f=this.data.friend
+  const {id,votes}=scoreQuiz(this.answers),p=portraits[id],f=this.data.friend
   let same=0
   const rows=traits.map((pair,i)=>{
    const a=(id>>(3-i))&1,b=f===null?null:(f>>(3-i))&1
    if(a===b)same++
-   return {label:pair[a][0],note:pair[a][2],other:b===null?'':pair[b][0],equal:a===b}
+   return {votes:a?votes[i]:3-votes[i],label:pair[a][0],note:pair[a][2],other:b===null?'':pair[b][0],equal:a===b}
   })
-  this.setData({...emptyPoster,step:'result',id,me:animal(id),rows,match:same*25,secret:p.secret[0],love:p.love[0],genre:p.genre[0],spark:p.spark[0]})
+  const different=rows.findIndex(row=>!row.equal)
+  const challenge=different<0?'各自偷偷选一首最能代表今晚的歌，倒数三秒一起公布。你们会选到同一首吗？':invitations[different]
+  this.setData(Object.assign({},emptyPoster,{step:'result',id,challenge,same,me:animal(id),rows,match:same*25,secret:p.secret[0],love:p.love[0],genre:p.genre[0],spark:p.spark[0]}))
   wx.pageScrollTo({scrollTop:0,duration:0})
  },
  async makePoster(e){
