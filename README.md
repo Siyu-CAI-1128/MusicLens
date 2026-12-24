@@ -54,7 +54,13 @@ Open [the dashboard entry page](http://127.0.0.1:4173/) or [the quiz](http://127
 
 ## Try the WeChat prototype
 
-Import the `wechat` directory in WeChat Developer Tools. The prototype uses Chinese labels and a local test AppID. No Spotify export is needed.
+Import the `wechat` directory in WeChat Developer Tools. The prototype uses Chinese labels and a guest AppID in the repository. No Spotify export is needed.
+
+**Resume a quiz.** Answer one question, tap **稍后继续**, then reopen the same entry point. The next question should be number 2. Incomplete answers stay on the device, keyed by solo mode or the invited animal ID. Two invitations with the same animal share a draft. Finishing or restarting clears that draft.
+
+**Read the result.** Each preference is decided by a majority of three answers. The comparison counts matching preferences out of four and suggests a listening activity for the pair.
+
+[Run a paired usability test](USABILITY.md) · The web quiz clears answers on refresh. Resume is a Mini Program feature.
 
 | Launch options for `pages/home/home` | Select A for all 12 questions | Expected poster |
 | --- | --- | --- |

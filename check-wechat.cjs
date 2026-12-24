@@ -24,6 +24,8 @@ for(let i=0;i<4096;i++){
  assert.equal(p.data.step,'result')
  assert.equal(p.data.id,id)
  assert.equal(p.data.match,100)
+ const {votes}=scoreQuiz(answers)
+ assert.deepEqual(p.data.rows.map(r=>r.votes),votes.map(v=>Math.max(v,3-v)))
  assert.equal(p.onShareAppMessage().path,'/pages/home/home?friend='+(id+1))
  counts[id]++
  p.home()
@@ -32,7 +34,53 @@ for(let i=0;i<4096;i++){
  assert.equal(p.data.friend,null)
 }
 assert.deepEqual(counts,Array(16).fill(256))
-console.log(counts)
+console.log('4096 answer patterns and preference scores passed')
+function checkDrafts(){
+ const stored=new Map()
+ wx.getStorageSync=k=>stored.get(k)
+ wx.setStorageSync=(k,v)=>stored.set(k,v)
+ wx.removeStorageSync=k=>stored.delete(k)
+ function open(opts={}){
+  const p={...spec,data:{...spec.data},setData(d){Object.assign(this.data,d)}}
+  p.onLoad(opts)
+  return p
+ }
+ const tap=(p,answer)=>p.choose({currentTarget:{dataset:{answer,index:p.data.index}}})
+ const first=open()
+ first.start()
+ tap(first,0);tap(first,1);first.pause()
+ assert.equal(first.data.step,'home')
+ first.resume()
+ assert.equal(first.data.index,2)
+ first.back()
+ const second=open()
+ assert.equal(second.data.resumeAt,1)
+ second.resume()
+ assert.deepEqual(second.answers,[0])
+ const duo=open({friend:'1'})
+ assert.equal(duo.data.resumeAt,0)
+ duo.start();tap(duo,1)
+ assert.equal(open({friend:'2'}).data.resumeAt,0)
+ for(let i=1;i<12;i++)tap(second,1)
+ assert.equal(second.data.step,'result')
+ assert.equal(open().data.resumeAt,0)
+ const again=open({friend:'1'})
+ assert.equal(again.data.resumeAt,1)
+ again.start()
+ assert.equal(open({friend:'1'}).data.resumeAt,0)
+ stored.set(first.draftKey,'0x1')
+ assert.equal(open().data.resumeAt,0)
+ wx.setStorageSync=()=>{throw Error('Storage unavailable')}
+ const offline=open()
+ offline.start()
+ for(let i=0;i<12;i++)tap(offline,0)
+ assert.equal(offline.data.step,'result')
+ delete wx.getStorageSync
+ delete wx.setStorageSync
+ delete wx.removeStorageSync
+ console.log('Resume, edit, separate invitations, reset and unavailable storage passed')
+}
+checkDrafts()
 
 // Exercise the actual rendering commands and model WeChat's callbacks without album writes.
 const {drawPoster}=require('./wechat/poster')
@@ -61,6 +109,10 @@ const sheet={width:1254,height:1254}
 for(let id=0;id<16;id++){
  for(let f=-1;f<16;f++){
   const g=recorder(),p=play(id,f===-1?null:f)
+  if(f>=0){
+   assert.equal(p.data.same,4-(id^f).toString(2).replace(/0/g,'').length)
+   assert.ok(p.data.challenge.length>0)
+  }
   drawPoster(g,sheet,p.data,f!==-1)
   assert.equal(g.images.length,f===-1?1:2)
   for(const [i,args] of g.images.entries()){
